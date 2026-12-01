@@ -2,40 +2,30 @@
 
 Prototype de jeu de conduite en ville sous Windows, prévu pour **Unity 6** et une manette.
 
-## Version et configuration
+## Ouvrir et jouer
 
-- Unity 6 (6000.0.23f1 ou plus récent)
-- Windows 64-bit
-- URP et Input System
-- Le projet garde le code et la configuration légers ; les assets artistiques sont à importer séparément.
-
-## Créer la scène jouable
-
-1. Ouvrir le dossier du dépôt avec Unity Hub et attendre l'import des packages.
+1. Ouvrir le dépôt avec Unity Hub et attendre l'import des packages.
 2. Dans Unity, choisir **Game Trac > Create or reset demo city scene**.
-3. Ouvrir `Assets/Scenes/Main.unity`, puis appuyer sur **Play**.
+3. Ouvrir `Assets/Scenes/Main.unity` et appuyer sur **Play**.
 
-La scène génère une petite ville de démonstration avec une grille de rues, des bâtiments simples et un véhicule provisoire pour tester les contrôles. C'est un prototype procédural, pas encore une ville photoréaliste ni un modèle de voiture de production.
+La ville procédurale comprend une grille de rues, marquages au sol, trottoirs, lampadaires, arbres et bâtiments variés. Le véhicule actuel est un placeholder de test : aucun modèle commercial réel n'est inclus.
 
-## Manette et clavier
+## Contrôles
 
-Manette compatible avec Unity Input System (Xbox, PlayStation ou équivalent) :
+- Manette : gâchette droite = accélérer, gâchette gauche = frein/marche arrière, stick gauche = direction, RB/R1 = frein à main, Start = remettre la voiture en place.
+- Clavier : `WASD` ou flèches pour conduire, `Espace` = frein à main, `R` = réinitialiser.
 
-- Gâchette droite : accélérer
-- Gâchette gauche : frein / marche arrière
-- Stick gauche horizontal : direction
-- Bouton haut droit (RB/R1) : frein à main
-- Bouton Start : replacer la voiture
-- `WASD` ou flèches : conduite au clavier ; `Espace` : frein à main ; `R` : réinitialiser
+## Générer l'exécutable Windows
 
-## Voitures sportives des années 1990 et licences
+Je ne peux pas compiler un `.exe` depuis GitHub : cela nécessite Unity Editor et Windows Build Support installés sur une machine. Le projet comprend toutefois un script de build :
 
-Le projet ne prétend pas fournir de véritables modèles de marques : le véhicule provisoire est une forme de test. Pour intégrer une voiture 3D réelle, il faut obtenir un modèle avec licence autorisant l'usage dans le jeu, puis importer ses fichiers dans `Assets/Art/Vehicles/`. Les marques, logos, noms et modèles de véhicules peuvent être protégés. La configuration des quatre roues et le script `VehicleController` sont réutilisables avec une voiture importée ; crée ensuite un prefab et assigne ses WheelColliders.
+1. Ouvrir le projet dans Unity 6 sous Windows et installer **Windows Build Support (IL2CPP ou Mono)** via Unity Hub.
+2. Créer la scène avec **Game Trac > Create or reset demo city scene** si elle n'existe pas encore.
+3. Choisir **Game Trac > Build Windows EXE**.
+4. Récupérer `Builds/Windows/GameTrac.exe` et le dossier `GameTrac_Data` à côté. Il faut distribuer les deux ensemble.
 
-## Carte et limite de 14 Go
+Alternative : **File > Build Profiles > Windows > Build**. Ajouter `Assets/Scenes/Main.unity` à la liste des scènes avant de compiler.
 
-La ville générée est un bloc de départ destiné au prototype. Elle n'est pas une grande carte finie. Pour rester sous la limite totale de 14 Go, privilégier les assets optimisés, les textures compressées, les niveaux chargés par zones et Addressables. Les fichiers `Library/`, `Temp/`, `Logs/` et les builds générés localement ne doivent pas être versionnés.
+## Modèles 3D et limite de 14 Go
 
-## Commandes de build
-
-Dans **File > Build Profiles**, choisir Windows, ajouter `Assets/Scenes/Main.unity` aux scènes, puis lancer un build. Les assets de voitures et de ville doivent être ajoutés séparément et respecter leurs licences.
+Pour intégrer une vraie sportive des années 90, importer un modèle dont la licence autorise l'utilisation souhaitée dans `Assets/Art/Vehicles/`, puis créer un prefab et assigner ses quatre `WheelCollider`. Respecter les licences et obligations d'attribution. Garder les modèles, textures et le build sous la limite totale de 14 Go ; les dossiers Unity `Library/`, `Temp/` et les builds ne sont pas à versionner.
