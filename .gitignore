@@ -1,0 +1,11 @@
+obj/
+Temp/
+Library/
+Logs/
+UserSettings/
+Builds/
+MemoryCaptures/
+*.csproj
+*.sln
+.DS_Store
+Thumbs.db

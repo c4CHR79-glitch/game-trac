@@ -1,41 +1,41 @@
-# Game Trac — Unity Open World Driving Prototype
+# Game Trac — Unity, ville et conduite
 
-Prototype Unity pour un jeu de conduite en monde ouvert sous Windows.
+Prototype de jeu de conduite en ville sous Windows, prévu pour **Unity 6** et une manette.
 
-## Version recommandée
+## Version et configuration
 
-- **Unity 6 (6000.0 LTS ou plus récent)**
-- Plateforme : Windows 64-bit
-- Rendu : URP, avec réglages prévus pour une scène extérieure
+- Unity 6 (6000.0.23f1 ou plus récent)
+- Windows 64-bit
+- URP et Input System
+- Le projet garde le code et la configuration légers ; les assets artistiques sont à importer séparément.
 
-## Ce qui est inclus
+## Créer la scène jouable
 
-- Contrôleur de véhicule basé sur quatre `WheelCollider`
-- Direction, accélération, freinage, marche arrière et frein à main
-- Caméra de poursuite avec zoom et amortissement
-- HUD de vitesse et rapport
-- Système de trafic extensible
-- Scène de démarrage générée par code pour tester immédiatement le véhicule
-- Structure prête pour intégrer une carte ouverte et des modèles 3D
+1. Ouvrir le dossier du dépôt avec Unity Hub et attendre l'import des packages.
+2. Dans Unity, choisir **Game Trac > Create or reset demo city scene**.
+3. Ouvrir `Assets/Scenes/Main.unity`, puis appuyer sur **Play**.
 
-## Ouvrir le projet
+La scène génère une petite ville de démonstration avec une grille de rues, des bâtiments simples et un véhicule provisoire pour tester les contrôles. C'est un prototype procédural, pas encore une ville photoréaliste ni un modèle de voiture de production.
 
-1. Installer Unity Hub puis Unity 6 avec le module **Windows Build Support (IL2CPP)**.
-2. Cloner ce dépôt.
-3. Dans Unity Hub, cliquer sur **Add > Add project from disk** et sélectionner le dossier du dépôt.
-4. Ouvrir la scène `Assets/Scenes/Main.unity`.
-5. Appuyer sur Play.
+## Manette et clavier
 
-## Commandes
+Manette compatible avec Unity Input System (Xbox, PlayStation ou équivalent) :
 
-- `W` / `S` : accélérer / marche arrière-frein
-- `A` / `D` : tourner
-- `Espace` : frein à main
-- `R` : réinitialiser le véhicule
-- Souris / molette : contrôler et rapprocher la caméra
+- Gâchette droite : accélérer
+- Gâchette gauche : frein / marche arrière
+- Stick gauche horizontal : direction
+- Bouton haut droit (RB/R1) : frein à main
+- Bouton Start : replacer la voiture
+- `WASD` ou flèches : conduite au clavier ; `Espace` : frein à main ; `R` : réinitialiser
 
-## Limite de 14 Go
+## Voitures sportives des années 1990 et licences
 
-Le dépôt contient uniquement le code, la configuration et une scène de prototype légère. Les modèles 3D, textures, sons et la carte ouverte doivent être ajoutés séparément. Pour rester sous 14 Go, privilégier les assets glTF/FBX optimisés, les textures compressées et les Addressables.
+Le projet ne prétend pas fournir de véritables modèles de marques : le véhicule provisoire est une forme de test. Pour intégrer une voiture 3D réelle, il faut obtenir un modèle avec licence autorisant l'usage dans le jeu, puis importer ses fichiers dans `Assets/Art/Vehicles/`. Les marques, logos, noms et modèles de véhicules peuvent être protégés. La configuration des quatre roues et le script `VehicleController` sont réutilisables avec une voiture importée ; crée ensuite un prefab et assigne ses WheelColliders.
 
-Ce dépôt ne contient pas encore de modèles 3D ultra-réalistes sous licence : il faut les importer avec leurs licences respectives.
+## Carte et limite de 14 Go
+
+La ville générée est un bloc de départ destiné au prototype. Elle n'est pas une grande carte finie. Pour rester sous la limite totale de 14 Go, privilégier les assets optimisés, les textures compressées, les niveaux chargés par zones et Addressables. Les fichiers `Library/`, `Temp/`, `Logs/` et les builds générés localement ne doivent pas être versionnés.
+
+## Commandes de build
+
+Dans **File > Build Profiles**, choisir Windows, ajouter `Assets/Scenes/Main.unity` aux scènes, puis lancer un build. Les assets de voitures et de ville doivent être ajoutés séparément et respecter leurs licences.

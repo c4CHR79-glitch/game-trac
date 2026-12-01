@@ -1,22 +1,23 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GameTrac
 {
     [RequireComponent(typeof(Rigidbody))]
     public sealed class VehicleController : MonoBehaviour
     {
-        [Header("Roues")]
+        [Header("Roues (WheelCollider)")]
         [SerializeField] private WheelCollider frontLeft;
         [SerializeField] private WheelCollider frontRight;
         [SerializeField] private WheelCollider rearLeft;
         [SerializeField] private WheelCollider rearRight;
 
-        [Header("Réglages")]
-        [SerializeField] private float motorTorque = 1800f;
-        [SerializeField] private float brakeTorque = 3500f;
-        [SerializeField] private float handbrakeTorque = 6000f;
-        [SerializeField] private float maxSteerAngle = 32f;
-        [SerializeField] private float topSpeedKmh = 240f;
+        [Header("Réglages de conduite")]
+        [SerializeField] private float motorTorque = 1900f;
+        [SerializeField] private float brakeTorque = 4000f;
+        [SerializeField] private float handbrakeTorque = 6500f;
+        [SerializeField] private float maxSteerAngle = 31f;
+        [SerializeField] private float topSpeedKmh = 230f;
         [SerializeField] private Transform resetPoint;
 
         private Rigidbody body;
@@ -25,7 +26,7 @@ namespace GameTrac
         private bool handbrake;
 
         public float SpeedKmh => body == null ? 0f : body.linearVelocity.magnitude * 3.6f;
-        public int Gear => SpeedKmh < 1f ? 0 : Mathf.Clamp(Mathf.FloorToInt(SpeedKmh / 45f) + 1, 1, 6);
+        public int Gear => SpeedKmh < 1f ? 0 : Mathf.Clamp(Mathf.FloorToInt(SpeedKmh / 42f) + 1, 1, 6);
 
         private void Awake()
         {
@@ -34,12 +35,46 @@ namespace GameTrac
             body.interpolation = RigidbodyInterpolation.Interpolate;
         }
 
+        public void ConfigureWheels(WheelCollider leftFront, WheelCollider rightFront, WheelCollider leftRear, WheelCollider rightRear)
+        {
+            frontLeft = leftFront;
+            frontRight = rightFront;
+            rearLeft = leftRear;
+            rearRight = rightRear;
+        }
+
+        public void SetResetPoint(Transform point) => resetPoint = point;
+
         private void Update()
         {
-            throttle = Input.GetAxis("Vertical");
-            steering = Input.GetAxis("Horizontal");
-            handbrake = Input.GetKey(KeyCode.Space);
-            if (Input.GetKeyDown(KeyCode.R)) ResetVehicle();
+            ReadInput(out throttle, out steering, out handbrake);
+            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) ResetVehicle();
+            if (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame) ResetVehicle();
+        }
+
+        private static void ReadInput(out float acceleration, out float turn, out bool brakeHandbrake)
+        {
+            acceleration = 0f;
+            turn = 0f;
+            brakeHandbrake = false;
+
+            Gamepad pad = Gamepad.current;
+            if (pad != null)
+            {
+                acceleration = pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
+                turn = pad.leftStick.x.ReadValue();
+                brakeHandbrake = pad.rightShoulder.isPressed;
+            }
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null)
+            {
+                if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) acceleration = Mathf.Max(acceleration, 1f);
+                if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) acceleration = Mathf.Min(acceleration, -1f);
+                if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) turn = Mathf.Min(turn, -1f);
+                if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) turn = Mathf.Max(turn, 1f);
+                brakeHandbrake |= keyboard.spaceKey.isPressed;
+            }
         }
 
         private void FixedUpdate()
@@ -64,6 +99,7 @@ namespace GameTrac
 
         public void ResetVehicle()
         {
+            if (body == null) return;
             Transform target = resetPoint != null ? resetPoint : transform;
             body.position = target.position + Vector3.up * 1.5f;
             body.rotation = Quaternion.Euler(0f, target.eulerAngles.y, 0f);

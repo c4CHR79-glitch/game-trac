@@ -12,15 +12,16 @@ namespace GameTrac
         [SerializeField] private float zoomSpeed = 1.5f;
         [SerializeField] private float minDistance = 4f;
         [SerializeField] private float maxDistance = 12f;
-
         private float distance;
 
-        private void Start() { distance = -offset.z; }
+        private void Start() => distance = -offset.z;
+        public void SetTarget(Transform value) => target = value;
 
         private void LateUpdate()
         {
             if (!target) return;
-            distance = Mathf.Clamp(distance - Input.mouseScrollDelta.y * zoomSpeed, minDistance, maxDistance);
+            if (UnityEngine.InputSystem.Mouse.current != null)
+                distance = Mathf.Clamp(distance - UnityEngine.InputSystem.Mouse.current.scroll.ReadValue().y * 0.01f * zoomSpeed, minDistance, maxDistance);
             Vector3 desired = target.TransformPoint(new Vector3(offset.x, offset.y, -distance));
             transform.position = Vector3.Lerp(transform.position, desired, positionSmooth * Time.deltaTime);
             Vector3 look = target.position + Vector3.up * lookHeight - transform.position;
